@@ -7,6 +7,7 @@ MainWindow::MainWindow(QWidget *parent) : QWidget(parent) {
     //
 //    QVBoxLayout *layout = new QVBoxLayout(this);
 
+    m_teGH0 = new QTextEdit(this);
     m_teGH1 = new QTextEdit(this);
     m_teGH2 = new QTextEdit(this);
     m_teGH3 = new QTextEdit(this);
@@ -15,14 +16,17 @@ MainWindow::MainWindow(QWidget *parent) : QWidget(parent) {
 //    m_teGH1->setReadOnly(true);
 //    m_teGH2->setReadOnly(true);
 //    m_teGH3->setReadOnly(true);
+    m_teGH0->setFontPointSize(44);
     m_teGH1->setFontPointSize(82);
     m_teGH2->setFontPointSize(82);
     m_teGH3->setFontPointSize(82);
     m_teGH4->setFontPointSize(82);
+    m_teGH0->setTextColor(QColor(190,190,190));
     m_teGH1->setTextColor(QColor(23,190,10));
     m_teGH2->setTextColor(QColor(23,190,10));
     m_teGH3->setTextColor(QColor(23,190,10));
     m_teGH4->setTextColor(QColor(23,190,10));
+    m_teGH0->setText("                        Temp                 Hum ");
     m_teGH1->setText("GH1: 64.1  43.4");
     m_teGH2->setText("GH2: 64.1  43.4");
     m_teGH3->setText("GH3: 64.1  43.4");
@@ -40,9 +44,11 @@ MainWindow::MainWindow(QWidget *parent) : QWidget(parent) {
     QVBoxLayout* layout = new QVBoxLayout(container);
     // 4. Arrange widgets using a vertical layout
     QVBoxLayout *mlayout = new QVBoxLayout(this);
+    layout->addWidget(m_teGH0);
     layout->addWidget(m_teGH1);
     layout->addWidget(m_teGH2);
     layout->addWidget(m_teGH3);
+    layout->addWidget(m_teGH4);
     //layout->addWidget(button);
     mlayout->addWidget(container);
 

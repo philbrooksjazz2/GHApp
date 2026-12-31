@@ -17,6 +17,7 @@ private slots:
     void handleNewData(const QString &rawString);
 
 private:
+    QTextEdit *m_teGH0;
     QTextEdit *m_teGH1;
     QTextEdit *m_teGH2;
     QTextEdit *m_teGH3;

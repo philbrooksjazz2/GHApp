@@ -14,9 +14,9 @@ EQ            = =
 
 CC            = gcc
 CXX           = g++
-DEFINES       = -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB
-CFLAGS        = -pipe -O2 -Wall -W -D_REENTRANT -fPIC $(DEFINES)
-CXXFLAGS      = -pipe -O2 -Wall -W -D_REENTRANT -fPIC $(DEFINES)
+DEFINES       = -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB
+CFLAGS        = -pipe -g -Wall -W -D_REENTRANT -fPIC $(DEFINES)
+CXXFLAGS      = -pipe -g -Wall -W -D_REENTRANT -fPIC $(DEFINES)
 INCPATH       = -I. -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -I. -I/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++
 QMAKE         = /usr/lib/qt5/bin/qmake
 DEL_FILE      = rm -f
@@ -39,8 +39,8 @@ COMPRESS      = gzip -9f
 DISTNAME      = GHApp1.0.0
 DISTDIR = /home/pmb/GHApp/.tmp/GHApp1.0.0
 LINK          = g++
-LFLAGS        = -Wl,-O1
-LIBS          = $(SUBLIBS) /usr/lib/x86_64-linux-gnu/libQt5Widgets.so /usr/lib/x86_64-linux-gnu/libQt5Gui.so /usr/lib/x86_64-linux-gnu/libQt5Core.so /usr/lib/x86_64-linux-gnu/libGL.so -lpthread   
+LFLAGS        = 
+LIBS          = $(SUBLIBS) -L../GHLib -lghcom /usr/lib/x86_64-linux-gnu/libQt5Widgets.so /usr/lib/x86_64-linux-gnu/libQt5Gui.so /usr/lib/x86_64-linux-gnu/libQt5Core.so /usr/lib/x86_64-linux-gnu/libGL.so -lpthread   
 AR            = ar cqs
 RANLIB        = 
 SED           = sed
@@ -52,8 +52,15 @@ OBJECTS_DIR   = ./
 
 ####### Files
 
-SOURCES       = main.cpp 
-OBJECTS       = main.o
+SOURCES       = main.cpp \
+		Worker.cpp \
+		MainWindow.cpp moc_Worker.cpp \
+		moc_MainWindow.cpp
+OBJECTS       = main.o \
+		Worker.o \
+		MainWindow.o \
+		moc_Worker.o \
+		moc_MainWindow.o
 DIST          = /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/spec_pre.prf \
 		/usr/lib/x86_64-linux-gnu/qt5/mkspecs/common/unix.conf \
 		/usr/lib/x86_64-linux-gnu/qt5/mkspecs/common/linux.conf \
@@ -129,7 +136,10 @@ DIST          = /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/spec_pre.prf \
 		/usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/exceptions.prf \
 		/usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/yacc.prf \
 		/usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/lex.prf \
-		GHApp.pro  main.cpp
+		GHApp.pro Worker.h \
+		MainWindow.h main.cpp \
+		Worker.cpp \
+		MainWindow.cpp
 QMAKE_TARGET  = GHApp
 DESTDIR       = 
 TARGET        = GHApp
@@ -309,7 +319,8 @@ distdir: FORCE
 	@test -d $(DISTDIR) || mkdir -p $(DISTDIR)
 	$(COPY_FILE) --parents $(DIST) $(DISTDIR)/
 	$(COPY_FILE) --parents /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/data/dummy.cpp $(DISTDIR)/
-	$(COPY_FILE) --parents main.cpp $(DISTDIR)/
+	$(COPY_FILE) --parents Worker.h MainWindow.h $(DISTDIR)/
+	$(COPY_FILE) --parents main.cpp Worker.cpp MainWindow.cpp $(DISTDIR)/
 
 
 clean: compiler_clean 
@@ -339,10 +350,28 @@ compiler_moc_predefs_make_all: moc_predefs.h
 compiler_moc_predefs_clean:
 	-$(DEL_FILE) moc_predefs.h
 moc_predefs.h: /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/data/dummy.cpp
-	g++ -pipe -O2 -Wall -W -dM -E -o moc_predefs.h /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/data/dummy.cpp
+	g++ -pipe -g -Wall -W -dM -E -o moc_predefs.h /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/data/dummy.cpp
 
-compiler_moc_header_make_all:
+compiler_moc_header_make_all: moc_Worker.cpp moc_MainWindow.cpp
 compiler_moc_header_clean:
+	-$(DEL_FILE) moc_Worker.cpp moc_MainWindow.cpp
+moc_Worker.cpp: Worker.h \
+		../GHLib/CommonHeader.h \
+		../GHLib/UDPSSocket.h \
+		../GHLib/SSocket.h \
+		moc_predefs.h \
+		/usr/lib/qt5/bin/moc
+	/usr/lib/qt5/bin/moc $(DEFINES) --include /home/pmb/GHApp/moc_predefs.h -I/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -I/home/pmb/GHApp -I/usr/include/x86_64-linux-gnu/qt5 -I/usr/include/x86_64-linux-gnu/qt5/QtWidgets -I/usr/include/x86_64-linux-gnu/qt5/QtGui -I/usr/include/x86_64-linux-gnu/qt5/QtCore -I/usr/include/c++/9 -I/usr/include/x86_64-linux-gnu/c++/9 -I/usr/include/c++/9/backward -I/usr/lib/gcc/x86_64-linux-gnu/9/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include Worker.h -o moc_Worker.cpp
+
+moc_MainWindow.cpp: MainWindow.h \
+		Worker.h \
+		../GHLib/CommonHeader.h \
+		../GHLib/UDPSSocket.h \
+		../GHLib/SSocket.h \
+		moc_predefs.h \
+		/usr/lib/qt5/bin/moc
+	/usr/lib/qt5/bin/moc $(DEFINES) --include /home/pmb/GHApp/moc_predefs.h -I/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -I/home/pmb/GHApp -I/usr/include/x86_64-linux-gnu/qt5 -I/usr/include/x86_64-linux-gnu/qt5/QtWidgets -I/usr/include/x86_64-linux-gnu/qt5/QtGui -I/usr/include/x86_64-linux-gnu/qt5/QtCore -I/usr/include/c++/9 -I/usr/include/x86_64-linux-gnu/c++/9 -I/usr/include/c++/9/backward -I/usr/lib/gcc/x86_64-linux-gnu/9/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include MainWindow.h -o moc_MainWindow.cpp
+
 compiler_moc_objc_header_make_all:
 compiler_moc_objc_header_clean:
 compiler_moc_source_make_all:
@@ -355,23 +384,45 @@ compiler_yacc_impl_make_all:
 compiler_yacc_impl_clean:
 compiler_lex_make_all:
 compiler_lex_clean:
-compiler_clean: compiler_moc_predefs_clean 
+compiler_clean: compiler_moc_predefs_clean compiler_moc_header_clean 
 
 ####### Compile
 
-main.o: main.cpp 
+main.o: main.cpp MainWindow.h \
+		Worker.h \
+		../GHLib/CommonHeader.h \
+		../GHLib/UDPSSocket.h \
+		../GHLib/SSocket.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o main.o main.cpp
+
+Worker.o: Worker.cpp Worker.h \
+		../GHLib/CommonHeader.h \
+		../GHLib/UDPSSocket.h \
+		../GHLib/SSocket.h
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o Worker.o Worker.cpp
+
+MainWindow.o: MainWindow.cpp MainWindow.h \
+		Worker.h \
+		../GHLib/CommonHeader.h \
+		../GHLib/UDPSSocket.h \
+		../GHLib/SSocket.h
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o MainWindow.o MainWindow.cpp
+
+moc_Worker.o: moc_Worker.cpp 
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_Worker.o moc_Worker.cpp
+
+moc_MainWindow.o: moc_MainWindow.cpp 
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_MainWindow.o moc_MainWindow.cpp
 
 ####### Install
 
 install_target: first FORCE
-	@test -d $(INSTALL_ROOT)/home/pmb/GHApp || mkdir -p $(INSTALL_ROOT)/home/pmb/GHApp
-	-$(QINSTALL_PROGRAM) $(QMAKE_TARGET) $(INSTALL_ROOT)/home/pmb/GHApp/$(QMAKE_TARGET)
-	-$(STRIP) $(INSTALL_ROOT)/home/pmb/GHApp/$(QMAKE_TARGET)
+	@test -d $(INSTALL_ROOT)/home/pmb/sandbox1/GHApp || mkdir -p $(INSTALL_ROOT)/home/pmb/sandbox1/GHApp
+	-$(QINSTALL_PROGRAM) $(QMAKE_TARGET) $(INSTALL_ROOT)/home/pmb/sandbox1/GHApp/$(QMAKE_TARGET)
 
 uninstall_target: FORCE
-	-$(DEL_FILE) $(INSTALL_ROOT)/home/pmb/GHApp/$(QMAKE_TARGET)
-	-$(DEL_DIR) $(INSTALL_ROOT)/home/pmb/GHApp/ 
+	-$(DEL_FILE) $(INSTALL_ROOT)/home/pmb/sandbox1/GHApp/$(QMAKE_TARGET)
+	-$(DEL_DIR) $(INSTALL_ROOT)/home/pmb/sandbox1/GHApp/ 
 
 
 install: install_target  FORCE

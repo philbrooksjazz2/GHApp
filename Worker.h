@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QString>
 #include <atomic>
+#include "../GHLib/CommonHeader.h"
+#include "../GHLib/UDPSSocket.h"
 
 class Worker : public QObject {
     Q_OBJECT
@@ -21,6 +23,10 @@ signals:
 
 private:
     std::atomic<bool> m_running{true};
+    SSocket *m_pIpcListener[4];
+    char m_pIpcData1[128];
+    char m_pIpcData2[128];
+    char m_pIpcData3[128];
 };
 
 #endif // WORKER_H

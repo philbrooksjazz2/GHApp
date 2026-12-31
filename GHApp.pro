@@ -1,7 +1,7 @@
 
 QT += widgets
 requires(qtConfig(combobox))
-
+CONFIG += debug
 HEADERS     = Worker.h \
               MainWindow.h
 SOURCES     = main.cpp \
